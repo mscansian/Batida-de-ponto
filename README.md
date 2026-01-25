@@ -64,7 +64,6 @@ O **DIXIPONTO** é uma interface completa de sistema de ponto eletrônico que pe
 | **HTML5** | Estrutura semântica |
 | **CSS3** | Layout responsivo e animações |
 | **JavaScript** | Lógica interativa (relógio, tabs, modal) |
-| **Font Awesome** | Ícones profissionais |
 
 
 ## 🚀 Como executar
