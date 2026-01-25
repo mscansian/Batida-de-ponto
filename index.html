@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>DIXIPONTO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">X</div>
+        <button class="nav-item active" id="nav-ponto" onclick="switchTab('ponto', this)">
+            <i class="fa-solid fa-clock"></i> Bater Ponto
+        </button>
+        <button class="nav-item" id="nav-hist" onclick="switchTab('historico', this)">
+            <i class="fa-solid fa-list-check"></i> Histórico
+        </button>
+    </aside>
+
+    <main class="main-content">
+        <section id="view-ponto">
+            <div class="page-header"><h1>Bater Ponto</h1><p>Registre sua presença no sistema.</p></div>
+            <div class="card">
+                <div class="camera-section" id="cam-box"><div class="camera-placeholder">Câmera Desabilitada</div></div>
+                <div class="info-section">
+                    <span id="live-day" style="font-weight:700; color:var(--blue-main)">---</span>
+                    <div class="time-display" id="live-time">00:00 <span id="live-sec">00</span></div>
+                    <div id="live-date" style="font-weight:600; font-size:18px; color:var(--text-light)">00/00/0000</div>
+                    
+                    <div class="toggle-row">
+                        <label class="switch">
+                            <input type="checkbox" id="facial-switch" onchange="toggleCam()">
+                            <span class="slider"></span>
+                        </label>
+                        <span style="font-weight: 600; font-size: 14px; color: var(--text-light)">Habilitar verificação facial</span>
+                    </div>
+                    
+                    <button class="btn-register" onclick="register()">Registrar Ponto</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-hist" style="display:none">
+            <div class="page-header"><h1>Histórico de Ponto</h1><p>Consulte seus registros abaixo.</p></div>
+            
+            <div class="search-container">
+                <div class="filter-group">
+                    <label>Data Inicial</label>
+                    <input type="date" id="f-inicio" class="input-date">
+                </div>
+                <div class="filter-group">
+                    <label>Data Final</label>
+                    <input type="date" id="f-fim" class="input-date">
+                </div>
+                <button class="btn-search" onclick="renderHist()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Pesquisar
+                </button>
+            </div>
+
+            <div class="card" style="flex-direction: column; padding: 25px; min-height: auto;">
+                <div id="table-content"></div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="modal">
+        <div class="receipt-card">
+            <i class="fa-solid fa-check-circle" style="font-size:60px; color:var(--success)"></i>
+            <h2 style="margin-top:15px">Ponto Registrado</h2>
+            <div class="receipt-details" id="receipt-info"></div>
+            <button onclick="document.getElementById('modal').style.display='none'" class="btn-register">Ok, entendi</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
