@@ -1,8 +1,3 @@
-/**
- * PONTO PRO - Lógica de Negócio e Persistência
- * Critérios atendidos: Lógica de intervalo, Validações e Organização.
- */
-
 // Inicialização de dados (Tratamento de falha na carga inicial)
 let registros = [];
 try {
@@ -29,6 +24,7 @@ function clock() {
     }
     if (dateEl) dateEl.innerText = n.toLocaleDateString('pt-BR');
 }
+
 setInterval(clock, 1000); 
 clock();
 
@@ -110,19 +106,156 @@ function register() {
     }
 }
 
-/**
- * Exibe o comprovante de registro
- */
-function showModal(data, hora, auth) {
+// PASSO 1: O botão "Registrar Ponto" apenas decide o que fazer
+function register() {
+    const isFacial = document.getElementById('facial-switch').checked;
+
+    if (isFacial) {
+        // Se facial está ON, apenas mostra o modal de confirmação
+        document.getElementById('modal-confirmacao').style.display = 'flex';
+    } else {
+        // Se facial está OFF, chama a função que salva direto
+        finalizarRegistro();
+    }
+}
+
+// PASSO 2: Esta função é a única que realmente salva no banco (LocalStorage)
+function finalizarRegistro() {
+    const n = new Date();
+    const agoraTimestamp = n.getTime();
+
+    // Validação de 1 minuto (Regra de Negócio)
+    const ultimoTimestamp = localStorage.getItem('ultimo_registro_time');
+    if (ultimoTimestamp && (agoraTimestamp - parseInt(ultimoTimestamp)) / 1000 < 60) {
+        alert("Aguarde 1 minuto entre registros.");
+        fecharModais();
+        return;
+    }
+
+    // Dados do Registro
+    const dataISO = n.toISOString().split('T')[0];
+    const dataPT = n.toLocaleDateString('pt-BR');
+    const hora = n.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    const isFacial = document.getElementById('facial-switch').checked;
+    const auth = isFacial ? 'FACIAL_OK' : 'MOBILE_OK';
+
+    // Salva no Array e no LocalStorage
+    let diaExistente = registros.find(r => r.dataISO === dataISO);
+    if(diaExistente) {
+        diaExistente.marcas.push({hora, auth});
+    } else {
+        registros.push({dataISO, dataPT, marcas: [{hora, auth}]});
+    }
+
+    localStorage.setItem('ponto_final_db', JSON.stringify(registros));
+    localStorage.setItem('ultimo_registro_time', agoraTimestamp.toString());
+
+    // Fecha tudo e mostra o comprovante com a FOTO
+    fecharModais();
+    showModalComprovante(dataPT, hora, auth, isFacial);
+}
+
+// PASSO 3: O comprovante final agora recebe a foto
+function showModalComprovante(data, hora, auth, isFacial) {
     const info = document.getElementById('receipt-info');
     const modal = document.getElementById('modal');
     
-    const metodoLabel = auth === 'FACIAL_OK' ? 'Reconhecimento Facial' : 'App Mobile';
-    
+    // Injeta a foto se for facial
+    const fotoHTML = isFacial 
+        ? `<img src="imagemponto.jpg" style="width:100px; border-radius:8px; margin-bottom:10px; border:2px solid #22c55e;">` 
+        : '';
+
     info.innerHTML = `
+        ${fotoHTML}
+        <div style="text-align:left;">
+            <b>Data:</b> ${data}<br>
+            <b>Hora:</b> ${hora}<br>
+            <b>Autenticação:</b> ${auth === 'FACIAL_OK' ? 'Facial' : 'Manual'}
+        </div>
+    `;
+    modal.style.display = 'flex';
+}
+
+// Função auxiliar para limpar a tela
+function fecharModais() {
+    document.getElementById('modal-confirmacao').style.display = 'none';
+    document.getElementById('modal').style.display = 'none';
+}
+
+function tentarNovamente() {
+    document.getElementById('modal-confirmacao').style.display = 'none';
+    // O usuário volta para a tela inicial para tentar de novo
+}
+
+/**
+ * Função que efetivamente salva o ponto no banco
+ */
+function finalizarRegistro() {
+    const n = new Date();
+    const agoraTimestamp = n.getTime();
+
+    // Validação de intervalo (1 minuto)
+    const ultimoTimestamp = localStorage.getItem('ultimo_registro_time');
+    if (ultimoTimestamp && (agoraTimestamp - parseInt(ultimoTimestamp)) / 1000 < 60) {
+        alert(`Aguarde para registrar novamente.`);
+        fecharModais();
+        return;
+    }
+
+    const dataISO = n.toISOString().split('T')[0];
+    const dataPT = n.toLocaleDateString('pt-BR');
+    const hora = n.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    const isFacial = document.getElementById('facial-switch').checked;
+    const auth = isFacial ? 'FACIAL_OK' : 'MOBILE_OK';
+
+    // Persistência
+    let diaExistente = registros.find(r => r.dataISO === dataISO);
+    if(diaExistente) {
+        diaExistente.marcas.push({hora, auth});
+    } else {
+        registros.push({dataISO, dataPT, marcas: [{hora, auth}]});
+    }
+
+    localStorage.setItem('ponto_final_db', JSON.stringify(registros));
+    localStorage.setItem('ultimo_registro_time', agoraTimestamp.toString());
+
+    // Fecha o modal de confirmação e abre o comprovante final
+    fecharModais();
+    showModal(dataPT, hora, auth, isFacial);
+}
+
+/**
+ * Volta para a "câmera" para simular nova foto
+ */
+function tentarNovamente() {
+    document.getElementById('modal-confirmacao').style.display = 'none';
+    alert("Câmera reiniciada. Posicione-se para a nova foto.");
+}
+
+function fecharModais() {
+    document.getElementById('modal-confirmacao').style.display = 'none';
+    document.getElementById('modal').style.display = 'none';
+}
+
+/**
+ * Comprovante Final com a mesma foto
+ */
+function showModal(data, hora, auth, isFacial) {
+    const info = document.getElementById('receipt-info');
+    const modal = document.getElementById('modal');
+    
+    // A foto exibida aqui é EXATAMENTE a mesma da confirmação
+    const fotoHTML = isFacial 
+        ? `<div style="text-align:center; margin-bottom:10px;">
+             <img src="imagemponto.jpg" style="width:150px; border-radius:10px; border:2px solid #22c55e;">
+           </div>` 
+        : '';
+
+    info.innerHTML = `
+        ${fotoHTML}
         <b>Data:</b> ${data}<br>
         <b>Hora:</b> ${hora}<br>
-        <b>Autenticação:</b> ${metodoLabel}
+        <b>Autenticação:</b> ${auth === 'FACIAL_OK' ? 'Reconhecimento Facial' : 'App Mobile'}
     `;
     modal.style.display = 'flex';
 }
