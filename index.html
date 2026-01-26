@@ -38,6 +38,21 @@
                     
                     <button class="btn-register" onclick="register()">Registrar Ponto</button>
                 </div>
+                <div id="modal-confirmacao" class="modal-overlay" style="display:none; z-index: 2000;">
+    <div class="receipt-card">
+        <h3>Confirmar Identidade</h3>
+        <p style="margin-bottom: 15px; color: var(--text-light);">Sua foto para o registro:</p>
+        
+        <img src="imagemponto.jpg" style="width:100%; max-width: 200px; border-radius:12px; border: 3px solid var(--blue-main); margin-bottom: 20px;">
+        
+        <div style="display:flex; gap:10px; width: 100%;">
+            <button onclick="tentarNovamente()" style="background:#64748b; flex:1;" class="btn-register">Tirar Outra</button>
+            <button onclick="finalizarRegistro()" style="background:#22c55e; flex:1;" class="btn-register">Confirmar</button>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
             </div>
         </section>
 
