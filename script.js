@@ -13,7 +13,7 @@ try {
 function clock() {
     const n = new Date();
     const dias = ['Domingo','Segunda-Feira','Terça-Feira','Quarta-Feira','Quinta-Feira','Sexta-Feira','Sábado'];
-    
+
     const dayEl = document.getElementById('live-day');
     const timeEl = document.getElementById('live-time');
     const dateEl = document.getElementById('live-date');
@@ -25,7 +25,7 @@ function clock() {
     if (dateEl) dateEl.innerText = n.toLocaleDateString('pt-BR');
 }
 
-setInterval(clock, 1000); 
+setInterval(clock, 1000);
 clock();
 
 /**
@@ -34,13 +34,13 @@ clock();
 function switchTab(tab, btn) {
     const viewPonto = document.getElementById('view-ponto');
     const viewHist = document.getElementById('view-hist');
-    
+
     viewPonto.style.display = tab === 'ponto' ? 'block' : 'none';
     viewHist.style.display = tab === 'ponto' ? 'none' : 'block';
-    
+
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
     btn.classList.add('active');
-    
+
     if(tab === 'historico') renderHist();
 }
 
@@ -50,30 +50,36 @@ function switchTab(tab, btn) {
 function toggleCam() {
     const box = document.getElementById('cam-box');
     const isChecked = document.getElementById('facial-switch').checked;
-    
-    box.innerHTML = isChecked ? 
-        `<img src="imagemponto.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Preview Câmera">` : 
+
+    box.innerHTML = isChecked ?
+        `<img src="imagemponto.jpg" style="width:100%;height:100%;object-fit:cover;" alt="Preview Câmera">` :
         `<div class="camera-placeholder">Câmera Desabilitada</div>`;
 }
 
 /**
  * Lógica Principal: Registro de Ponto com Validação de Regra de Negócio
  */
+
+// BUG: Você tem duas funções com o mesmo nome "register". No caso o JavaScript só vai considerar
+// a mais de baixo. Essa aqui ele ignora.
 function register() {
+    // Coloquei um erro aqui, mas que na pratica não muda nada pq nunca vai ser executado
+    throw new Erro("Esse erro nunca vai acontecer pq essa função não é usada :)");
+
     const n = new Date();
     const agoraTimestamp = n.getTime();
-    
+
     // --- REGRA DE NEGÓCIO: Intervalo mínimo de 1 minuto ---
     const ultimoTimestamp = localStorage.getItem('ultimo_registro_time');
-    
+
     if (ultimoTimestamp) {
         const diferencaSegundos = (agoraTimestamp - parseInt(ultimoTimestamp)) / 1000;
-        
+
         if (diferencaSegundos < 60) {
             const faltam = Math.ceil(60 - diferencaSegundos);
             // Mensagem amigável ao usuário (Critério de Validação)
             alert(`Ação bloqueada! Aguarde mais ${faltam} segundos para registrar um novo ponto.`);
-            return; 
+            return;
         }
     }
 
@@ -96,10 +102,10 @@ function register() {
         // Persistência
         localStorage.setItem('ponto_final_db', JSON.stringify(registros));
         localStorage.setItem('ultimo_registro_time', agoraTimestamp.toString());
-        
+
         // Feedback visual (Modal)
         showModal(dataPT, hora, auth);
-        
+
     } catch (error) {
         alert("Erro ao salvar registro. O armazenamento local pode estar cheio.");
         console.error("Erro no LocalStorage:", error);
@@ -120,7 +126,12 @@ function register() {
 }
 
 // PASSO 2: Esta função é a única que realmente salva no banco (LocalStorage)
+// BUG: Mesmo problema da outra função. Você tem duas funções com o mesmo nome "finalizarRegistro". O JavaScript
+// só vai considerar a mais de baixo. Essa aqui ele ignora.
 function finalizarRegistro() {
+    // Coloquei um erro aqui só para mostrar que ela não está sendo executada.
+    throw new Erro("Esse erro nunca vai acontecer pq essa função não é usada :)");
+
     const n = new Date();
     const agoraTimestamp = n.getTime();
 
@@ -159,10 +170,10 @@ function finalizarRegistro() {
 function showModalComprovante(data, hora, auth, isFacial) {
     const info = document.getElementById('receipt-info');
     const modal = document.getElementById('modal');
-    
+
     // Injeta a foto se for facial
-    const fotoHTML = isFacial 
-        ? `<img src="imagemponto.jpg" style="width:100px; border-radius:8px; margin-bottom:10px; border:2px solid #22c55e;">` 
+    const fotoHTML = isFacial
+        ? `<img src="imagemponto.jpg" style="width:100px; border-radius:8px; margin-bottom:10px; border:2px solid #22c55e;">`
         : '';
 
     info.innerHTML = `
@@ -182,6 +193,12 @@ function fecharModais() {
     document.getElementById('modal').style.display = 'none';
 }
 
+// O nome dessa função poderia ser mais claro. O que ela faz não é "tentar novamente", mas sim
+// fechar o modal de confirmação.
+//
+// Lembra que o nome das funções devem ser claros sem precisar de contexto extra. Você chamar de
+// "tentar novamente" não explica para quem tá lendo (tentar o que? o que seria tentar novamente?,
+// quando eu uso ela?). Um nome melhor poderia ser "fecharModalConfirmacao" ou algo do tipo.
 function tentarNovamente() {
     document.getElementById('modal-confirmacao').style.display = 'none';
     // O usuário volta para a tela inicial para tentar de novo
@@ -191,6 +208,14 @@ function tentarNovamente() {
  * Função que efetivamente salva o ponto no banco
  */
 function finalizarRegistro() {
+    // Um pattern bom é sempre separar a lógica de negócio da lógica de armazenamento.
+    // O que eu quero dizer com isso é que ao inveés de você mexer com localStorage aqui,
+    // você cria algumas funções como "salvarPonto(data)" e "carregarUltimoPonto()" que encapsulam
+    // toda a lógica de armazenamento. Assim, se no futuro você quiser mudar o localStorage
+    // para um banco real, você só precisa mudar essas funções e não todo o código.
+    //
+    // Ali em baixo (depois dessa função, coloquei como essas funções poderiam ser feitas).
+
     const n = new Date();
     const agoraTimestamp = n.getTime();
 
@@ -243,12 +268,12 @@ function fecharModais() {
 function showModal(data, hora, auth, isFacial) {
     const info = document.getElementById('receipt-info');
     const modal = document.getElementById('modal');
-    
+
     // A foto exibida aqui é EXATAMENTE a mesma da confirmação
-    const fotoHTML = isFacial 
+    const fotoHTML = isFacial
         ? `<div style="text-align:center; margin-bottom:10px;">
              <img src="imagemponto.jpg" style="width:150px; border-radius:10px; border:2px solid #22c55e;">
-           </div>` 
+           </div>`
         : '';
 
     info.innerHTML = `
